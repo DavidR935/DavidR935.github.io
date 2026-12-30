@@ -1,6 +1,7 @@
 // The neon city: an original scene. Nothing here is copied from a game or a film.
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { Pass, FullScreenQuad } from "three/addons/postprocessing/Pass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
@@ -10,6 +11,13 @@ export const SIGNS = ["projects", "about", "music", "contact"];
 
 const PURPLE = 0x9b4dff, RED = 0xff2444, WHITE = 0xf3ecff, BODY = 0x0b0916;
 const FACE = '"Chakra Petch", "Yu Gothic", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", sans-serif';
+
+// Integrated Intel graphics cannot keep up with this scene at full size, and a page that hogs the
+// graphics card makes everything else on the machine stutter. There the picture is kept to about
+// this many pixels and the browser stretches it: a little softer, a lot lighter.
+const MODEST = 1.1e6;
+// The floor mirror is dark and sits under a grid: half the picture, without smooth edges, is enough.
+const MIRROR = 0.5;
 
 // Where the camera stands for each place. ox / oy slide the picture right / up
 // (as a fraction of the screen) so the city sits clear of the text.
@@ -39,20 +47,25 @@ function canDrawKana() {
   return a !== blank && b !== blank && a !== b;
 }
 
-export function createCity(container, { lite = false, loop = 0, onFrame = null, onLost = null } = {}) {
+// full: every pixel, whatever the graphics card. For recordings.
+export function createCity(container, { lite = false, loop = 0, full = false, onFrame = null, onLost = null } = {}) {
   let seed = 4;
   const R = () => { let t = seed += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const pick = list => list[(R() * list.length) | 0];
 
   let W = Math.max(1, container.clientWidth), H = Math.max(1, container.clientHeight);
-  let dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2), mirrorScale = lite ? 0.5 : 0.75;
+  const sharpest = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);
+  let dpr = sharpest;
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(W, H);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   container.append(renderer.domElement);
+  // Which graphics card draws this. Chrome hides the name unless asked; Firefox gives it plainly.
+  const gl = renderer.getContext();
+  let card = String(gl.getParameter(gl.RENDERER));
+  if (/^WebKit/.test(card)) card = String(gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+  let budget = !full && /Intel/i.test(card) && !/\bArc\b/i.test(card) ? MODEST : Infinity;  // in pixels
   renderer.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); run(false); onLost?.(); });
 
   const scene = new THREE.Scene();
@@ -173,7 +186,7 @@ export function createCity(container, { lite = false, loop = 0, onFrame = null, 
   function lamp(color, power, reach, x, y, z) { const l = new THREE.PointLight(color, power, reach, 2); l.position.set(x, y, z); scene.add(l); return l; }
 
   // The ground: a black mirror with a grid.
-  const mirror = new Reflector(new THREE.PlaneGeometry(400, 400), { clipBias: 0.003, textureWidth: Math.round(W * dpr * mirrorScale), textureHeight: Math.round(H * dpr * mirrorScale), color: 0x574d6b });
+  const mirror = new Reflector(new THREE.PlaneGeometry(400, 400), { clipBias: 0.003, textureWidth: 1, textureHeight: 1, color: 0x574d6b, multisample: 0 });
   mirror.rotation.x = -Math.PI / 2; scene.add(mirror);
   const grid = new THREE.GridHelper(240, 120, PURPLE, PURPLE);
   grid.material.transparent = true; grid.material.opacity = 0.22; grid.position.y = 0.012; scene.add(grid);
@@ -321,13 +334,36 @@ export function createCity(container, { lite = false, loop = 0, onFrame = null, 
 
   closeBars();
 
-  // Bloom, on a multisampled target where the device can afford it.
-  const target = new THREE.WebGLRenderTarget(Math.round(W * dpr), Math.round(H * dpr), { type: THREE.HalfFloatType, samples: lite ? 0 : 4 });
-  const composer = new EffectComposer(renderer, target);
-  composer.setPixelRatio(dpr); composer.setSize(W, H);
-  composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.6, 0.6, 0.55));
+  // Bloom. Only the scene needs smooth edges, so it is drawn on its own multisampled target (where
+  // the device can afford one) and the effects work on a plain copy of it.
+  const samples = lite ? 0 : 4;
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: !samples }));
+  let smooth = null;
+  if (samples) {
+    smooth = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples });
+    const copy = new FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms: { map: { value: smooth.texture } }, depthTest: false, depthWrite: false,
+      vertexShader: "varying vec2 at; void main() { at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "uniform sampler2D map; varying vec2 at; void main() { gl_FragColor = texture2D(map, at); }",
+    }));
+    const pass = new Pass(); pass.needsSwap = false;
+    pass.render = (r, write, read) => { r.setRenderTarget(smooth); r.render(scene, camera); r.setRenderTarget(read); copy.render(r); };
+    composer.addPass(pass);
+  } else composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.6, 0.6, 0.55);
+  composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  // Every size is set here: the canvas, the scene, the glow (a blur does not need more than a
+  // quarter of the picture) and the mirror.
+  function fit() {
+    dpr = Math.min(sharpest, Math.sqrt(budget / (W * H)));
+    renderer.setPixelRatio(dpr); renderer.setSize(W, H);
+    composer.setPixelRatio(dpr); composer.setSize(W, H);
+    smooth?.setSize(Math.round(W * dpr), Math.round(H * dpr));
+    bloom.setSize(W * dpr / 2, H * dpr / 2);
+    mirror.getRenderTarget().setSize(Math.round(W * dpr * MIRROR), Math.round(H * dpr * MIRROR));
+  }
+  fit();
 
   // ---- Camera: it drifts towards wherever it has been sent, and settles. ----
   let layout = W >= 900 && W / H >= 1.25 && H >= 560 ? "wide" : "tall", place = "home";
@@ -359,15 +395,19 @@ export function createCity(container, { lite = false, loop = 0, onFrame = null, 
     for (const e of trails) e.group.position.z = wrap(e.z0 + e.v * t);
   }
 
-  let running = false, frameId = 0, last = 0, counted = 0, spent = 0, eased = lite;
+  // At rest the city is drawn 30 times a second: plenty for rain and a slow camera, and half the
+  // work. While the camera travels to a sign, as often as the screen allows, up to about 90.
+  let running = false, frameId = 0, last = 0, counted = 0, spent = 0;
   function frame(time) {
+    frameId = requestAnimationFrame(frame);
+    const travelling = now.pos.distanceToSquared(goal.pos) + now.look.distanceToSquared(goal.look) > 0.001;
+    if (time - last < (travelling ? 10 : 29)) return;
     const dt = Math.min(50, time - last); last = time; clock += dt;
     update(clock, dt);
     composer.render();
     onFrame?.();
-    // If the first seconds run slow, trade sharpness for speed, once.
-    if (!eased && ++counted > 30) { spent += dt; if (counted === 150) { eased = true; if (spent / 120 > 30) { dpr = 1; mirrorScale = 0.5; resize(W, H); } } }
-    frameId = requestAnimationFrame(frame);
+    // If the first seconds cannot hold even 25 frames a second, draw half the pixels from then on.
+    if (!full && counted < 150 && ++counted > 30) { spent += dt; if (counted === 150 && spent / 120 > 40) { budget = Math.min(budget, W * H * dpr * dpr / 2); fit(); } }
   }
   function run(on) {
     if (on === running) return;
@@ -378,12 +418,10 @@ export function createCity(container, { lite = false, loop = 0, onFrame = null, 
 
   function resize(w, h) {
     W = Math.max(1, w); H = Math.max(1, h);
-    renderer.setPixelRatio(dpr); renderer.setSize(W, H);
-    composer.setPixelRatio(dpr); composer.setSize(W, H);
-    mirror.getRenderTarget().setSize(Math.round(W * dpr * mirrorScale), Math.round(H * dpr * mirrorScale));
+    fit();
     const next = W >= 900 && W / H >= 1.25 && H >= 560 ? "wide" : "tall";
     if (next !== layout) { layout = next; aim(true); } else aim(false);
-    if (!running) draw();
+    draw();  // a new size empties the canvas: fill it now, not at the next frame due
   }
 
   const corner = new THREE.Vector3();

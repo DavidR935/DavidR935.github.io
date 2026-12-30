@@ -154,6 +154,31 @@ Un sitio estático, sin paso de compilación.
 - `bocetos/` y los archivos `boceto*` son los bocetos descartados: no se publican (`.gitignore`).
 - Las imágenes fijas y la portada salen de la misma escena, con las herramientas de la carpeta `herramientas/` (no se publica).
 
+## Rendimiento
+Medido el 2026-12-30 en la laptop de David, con la ventana de 1920 × 1060. Ahí el navegador dibuja la escena con la gráfica integrada (Intel UHD), no con la dedicada, y la versión anterior la ocupaba casi entera: por eso la página se trababa en cuanto había otra cosa abierta.
+
+| | Antes | Ahora |
+|---|---|---|
+| Tiempo por cuadro | 32 a 36 ms | 14.5 ms |
+| Gráfica integrada ocupada con la página abierta | 95 % | 41 % |
+| Cuadros por segundo en reposo | los que alcance (unos 28, a tirones) | 30 parejos |
+| Cuadros por segundo en el vuelo de cámara | los que alcance | 60 |
+
+Qué cambió, todo en `js/city.js`:
+- El suavizado de bordes se aplica solo a la escena; el brillo y la salida trabajan sobre una copia sin él. El espejo del suelo va sin suavizado y a media resolución, y el brillo a media resolución. La imagen es la misma y el cuadro a todos los píxeles baja de 36 a 23 ms.
+- En reposo la ciudad se dibuja 30 veces por segundo; en el vuelo de cámara, tantas como dé la pantalla.
+- En gráficas integradas Intel la escena se dibuja con 1.1 millones de píxeles como máximo (`MODEST`) y el navegador la estira. En 1920 × 1060 son 1411 × 779: se ve algo más suave. El texto de la página no cambia.
+- Red de seguridad para cualquier equipo: si en los primeros segundos no llega a 25 cuadros por segundo, pasa a la mitad de píxeles, una sola vez.
+- `createCity(…, { full: true })` dibuja todos los píxeles; es para las capturas.
+
+Probado y descartado:
+- Quitar el suavizado del todo: 13.7 ms, pero con bordes dentados y líneas finas cortadas.
+- Suavizado ×2 en vez de ×4: casi no ahorra.
+- Sacar la ciudad lejana del espejo del suelo: la diferencia quedó dentro del ruido de la medida.
+- Que la página mida sus cuadros y ajuste sola la nitidez: la gráfica integrada baja su reloj cuando descansa, la medida sale inflada y la escena terminaba en la nitidez mínima.
+
+Sin medir: un celular real y otras gráficas integradas (AMD, Intel Iris). Las cifras salen de las páginas de prueba de `herramientas/` (`medir.html`, `bucle.html`) y del contador de uso de la gráfica de Windows, con el panel del navegador oculto: falta verla en pantalla.
+
 ## Enfoques considerados
 1. **GitSkins.** Lo más rápido, pero queda en su dominio, con la plantilla que usan todos, y publicar es de paga o limitado. Descartado.
 2. **Solo mejorar el perfil.** GitHub no permite 3D ni interacción ahí. Se queda corto.
@@ -169,7 +194,7 @@ Un sitio estático, sin paso de compilación.
 ## Límites conocidos
 - La velocidad en un celular real no está medida: las pruebas se hicieron en la computadora, emulando la pantalla.
 - El modo "reducir movimiento" se probó con el botón de pausa, que usa el mismo camino; no con el ajuste del sistema.
-- El vuelo de cámara se midió en vivo el 2026-12-29, en tamaño de computadora: la sección entra 0.7 s después del clic, a entre 35 y 53 cuadros por segundo en la laptop.
+- El vuelo de cámara se midió en vivo el 2026-12-29, en tamaño de computadora: la sección entra 0.7 s después del clic, a entre 35 y 53 cuadros por segundo en la laptop. Después de aligerar la escena (ver «Rendimiento») no se ha vuelto a medir en pantalla.
 - En pantallas muy bajas (un celular acostado) el primer pantallazo se desplaza y el nombre queda encima de la escena.
 
 ## Lista de comprobación
