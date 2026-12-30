@@ -134,7 +134,7 @@ Solo lo que ya es público en GitHub.
 | PROJECTS | Zero to Driver, Track Inspector, LoL Player Card, Victor Module Robot | Los dos primeros salen de sus repositorios. La línea de LoL Player Card la propuse yo. Victor Module Robot sale apagado hasta que David diga qué es |
 | ABOUT | Estudiante de Ingeniería Mecatrónica en el Tec de Monterrey; C, C++, C#, Python; Arduino, ESP32, sistemas embebidos | Sale del perfil actual |
 | MUSIC | Que hace DJ y produce música, y que Track Inspector salió de ahí | Solo hay una línea pública. Con un enlace (SoundCloud, Spotify) gana contenido |
-| CONTACT | GitHub | LinkedIn entra cuando David dé el enlace. El correo no se publica |
+| CONTACT | LinkedIn y GitHub | El LinkedIn es el que David ya tiene público en su perfil de GitHub. El correo no se publica |
 
 ## Cómo está hecho
 Un sitio estático, sin paso de compilación.
@@ -169,7 +169,7 @@ Un sitio estático, sin paso de compilación.
 ## Límites conocidos
 - La velocidad en un celular real no está medida: las pruebas se hicieron en la computadora, emulando la pantalla.
 - El modo "reducir movimiento" se probó con el botón de pausa, que usa el mismo camino; no con el ajuste del sistema.
-- El vuelo de cámara y las transiciones se midieron con cuadros simulados (la sección entra a los 0.7 s desde el inicio y a los 0.4 s entre letreros); nadie los ha visto correr en vivo todavía.
+- El vuelo de cámara se midió en vivo el 2026-12-29, en tamaño de computadora: la sección entra 0.7 s después del clic, a entre 35 y 53 cuadros por segundo en la laptop.
 - En pantallas muy bajas (un celular acostado) el primer pantallazo se desplaza y el nombre queda encima de la escena.
 
 ## Lista de comprobación

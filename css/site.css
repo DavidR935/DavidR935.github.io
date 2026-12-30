@@ -102,6 +102,7 @@ h1, h2, h3, .signs a, .cut { text-transform: uppercase; }
 .panel a:not(.cut):hover { color: var(--red); }
 .panel a:not(.cut):focus-visible { outline: 2px solid var(--white); outline-offset: var(--s1); }
 .back { margin-bottom: var(--s5); }
+.links { display: flex; flex-wrap: wrap; gap: var(--s2); }
 
 .projects { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; gap: var(--s4); }
 .projects li { padding-left: var(--s3); border-left: 2px solid var(--purple); }
