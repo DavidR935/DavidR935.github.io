@@ -136,6 +136,9 @@ h1, h2, h3, .signs a, .cut { text-transform: uppercase; }
   scrollbar-width: thin; scrollbar-color: rgb(155 77 255 / 0.55) transparent;
 }
 .app .back { margin-bottom: var(--s4); }
+/* On a phone the first screen steps back while a section is open, so the city shows above the sheet. */
+.app .front { transition: opacity var(--t) var(--settle); }
+.app.reading .front { opacity: 0; }
 
 /* ---------- Wide screens: text on the left, the city on the right ---------- */
 
@@ -156,6 +159,7 @@ h1, h2, h3, .signs a, .cut { text-transform: uppercase; }
 
   .app, .app body { height: 100%; overflow: hidden; }
   .app .front { position: fixed; inset: 0; pointer-events: none; }
+  .app.reading .front { opacity: 1; }
   .app .front a, .app .front button { pointer-events: auto; }
   .app.reading .intro, .app.reading .signs { opacity: 0; visibility: hidden; transform: translateX(calc(-1 * var(--s3))); transition-delay: 0s, 0s, var(--t); }
 

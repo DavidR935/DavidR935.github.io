@@ -119,7 +119,7 @@ Un trabajo: que el visitante abra un proyecto.
 ```
 
 - **Computadora** (900 px de ancho o más, apaisada y con 560 px de alto o más): texto a la izquierda, escena a la derecha. Los cuatro letreros rojos de la escena son el menú; se abren con clic o con teclado (Tab y Enter). La sección ocupa el lugar del texto y se cierra con BACK TO THE CITY o con Esc.
-- **Celular:** la escena arriba, el nombre debajo y los cuatro letreros como botones. La sección sube desde abajo como una hoja.
+- **Celular:** la escena arriba, el nombre debajo y los cuatro letreros como botones. La sección sube desde abajo como una hoja. Mientras está abierta, el nombre y los botones se retiran para que la ciudad se vea sobre la hoja.
 - **Sin 3D o sin scripts:** la página es un documento normal, con la imagen fija y las cuatro secciones una debajo de otra.
 - Cada sección tiene su dirección (`#projects`, `#about`, `#music`, `#contact`), así que el botón de atrás del navegador funciona.
 
