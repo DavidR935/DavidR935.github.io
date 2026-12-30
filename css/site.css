@@ -1,0 +1,187 @@
+/* David Rangel: the neon city. The rules behind this file live in design.md. */
+
+@font-face { font-family: "Chakra Petch"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fonts/chakra-petch-400.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/fonts/chakra-petch-500.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 700; font-style: normal; font-display: swap; src: url("../assets/fonts/chakra-petch-700.woff2") format("woff2"); }
+
+:root {
+  /* Color: one background, and one job per color. */
+  --black: #050308;        /* the night */
+  --purple: #9b4dff;       /* the city */
+  --purple-soft: #c9a6ff;  /* secondary text with a glow */
+  --red: #ff2444;          /* whatever opens something */
+  --white: #f6f2ff;        /* text and lamp light */
+  --white-dim: rgb(246 242 255 / 0.8);
+  --white-off: rgb(246 242 255 / 0.45);  /* a sign that is switched off */
+
+  /* Type: one family. */
+  --font: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --f-name: clamp(3rem, 15vw, 4.2rem);
+  --f-title: 32px;
+  --f-lead: 20px;
+  --f-body: 17px;
+  --f-sign: 16px;
+  --f-ui: 15px;
+
+  /* Spacing. */
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 48px; --s7: 64px;
+  --edge: clamp(24px, 5.5vw, 96px);
+
+  /* Corners: a diagonal cut instead of a radius. Lines: one weight. */
+  --cut: 10px;
+  --line: 1.5px;
+
+  /* Motion: slow, and everything settles. */
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --t: 500ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--black); color-scheme: dark; scroll-behavior: smooth; }
+body { margin: 0; min-height: 100svh; font: 400 var(--f-body)/1.5 var(--font); color: var(--white); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+
+/* Signs and anything that matters are set in capitals. */
+h1, h2, h3, .signs a, .cut { text-transform: uppercase; }
+
+/* ---------- The city behind everything ---------- */
+
+.city { position: fixed; inset: 0; z-index: 0; background: var(--black) url("../assets/city.jpg") 64% top / auto 58svh no-repeat; }
+.city canvas { display: block; }
+.live .city { background-image: none; }
+
+/* A shade under the text, so it reads over the city. */
+.shade { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.shade::before, .shade::after { content: ""; position: absolute; inset: 0; transition: opacity var(--t) var(--settle); }
+.shade::before { background: linear-gradient(0deg, rgb(5 3 8 / 0.97) 0, rgb(5 3 8 / 0.92) 46%, rgb(5 3 8 / 0) 68%); }
+.shade::after { opacity: 0; }
+
+/* ---------- First screen ---------- */
+
+.front { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--s4) var(--s4) var(--s5); }
+
+.intro h1 { margin: 0; font-weight: 700; font-size: var(--f-name); line-height: 0.94; letter-spacing: 0.01em; }
+.intro h1 span { display: block; }
+.handle { margin: var(--s3) 0; font-size: var(--f-lead); font-weight: 500; color: var(--purple-soft); text-shadow: 0 0 var(--s3) rgb(155 77 255 / 0.9); }
+.line { margin: 0; font-size: var(--f-lead); line-height: 1.4; max-width: 19em; color: var(--white-dim); }
+.hint { margin: var(--s4) 0 0; font-size: var(--f-ui); font-weight: 500; color: var(--purple-soft); }
+
+/* Cut-corner frame: the outer shape is the frame, ::before is the fill. */
+.cut, .signs a {
+  --frame: var(--purple);
+  --fill: color-mix(in srgb, var(--purple) 13%, var(--black));
+  position: relative; isolation: isolate; display: inline-block; cursor: pointer;
+  font: 500 var(--f-ui)/1 var(--font); letter-spacing: 0.06em; color: var(--white); text-decoration: none;
+  padding: var(--s3); border: 0; background: var(--frame);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+.cut::before, .signs a::before {
+  content: ""; position: absolute; inset: var(--line); z-index: -1; background: var(--fill);
+  clip-path: polygon(calc(var(--cut) - 0.6px) 0, 100% 0, 100% calc(100% - var(--cut) + 0.6px), calc(100% - var(--cut) + 0.6px) 100%, 0 100%, 0 calc(var(--cut) - 0.6px));
+  transition: background var(--t) var(--settle);
+}
+.cut:hover { --fill: color-mix(in srgb, var(--purple) 30%, var(--black)); }
+.cut.go, .signs a { --frame: var(--red); --fill: color-mix(in srgb, var(--red) 15%, var(--black)); }
+.cut.go:hover, .signs a:hover { --fill: color-mix(in srgb, var(--red) 34%, var(--black)); }
+.signs a.seen { --frame: var(--white); --fill: color-mix(in srgb, var(--white) 10%, var(--black)); }
+.cut:focus-visible, .signs a:focus-visible { outline: none; --frame: var(--white); --fill: color-mix(in srgb, var(--white) 24%, var(--black)); }
+
+.signs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s3); max-width: 420px; }
+.signs a { font-size: var(--f-sign); font-weight: 700; text-align: center; }
+
+.hud { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s5); }
+
+/* ---------- Sections ---------- */
+
+.panel { position: relative; z-index: 2; background: var(--black); }
+.panel-body { padding: var(--s6) var(--s4); max-width: 44rem; }
+.panel h2 { margin: 0 0 var(--s4); font-size: var(--f-title); font-weight: 700; line-height: 1.1; letter-spacing: 0.02em; }
+.panel h2:focus { outline: none; }
+.panel p { margin: 0 0 var(--s3); max-width: 34em; color: var(--white-dim); }
+.panel a:not(.cut) { color: var(--white); text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: var(--s1); }
+.panel a:not(.cut):hover { color: var(--red); }
+.panel a:not(.cut):focus-visible { outline: 2px solid var(--white); outline-offset: var(--s1); }
+.back { margin-bottom: var(--s5); }
+
+.projects { list-style: none; margin: 0 0 var(--s4); padding: 0; display: grid; gap: var(--s4); }
+.projects li { padding-left: var(--s3); border-left: 2px solid var(--purple); }
+.projects h3 { margin: 0 0 var(--s1); font-size: var(--f-lead); font-weight: 700; line-height: 1.2; letter-spacing: 0.03em; }
+.projects p { margin: 0; }
+.projects .built { margin-top: var(--s1); font-size: var(--f-ui); color: var(--purple-soft); }
+/* A project with nothing to say yet: a sign that is switched off. */
+.projects .off { border-left-color: rgb(155 77 255 / 0.3); }
+.projects .off h3, .projects .off p { color: var(--white-off); }
+
+.stack { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2); margin: 0 0 var(--s4); padding: 0; }
+.stack li { padding: var(--s1) var(--s2); font-size: var(--f-ui); font-weight: 500; color: var(--purple-soft); box-shadow: inset 0 0 0 1px rgb(155 77 255 / 0.6); }
+
+.notice { position: fixed; z-index: 5; left: 50%; top: var(--s3); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--s3)); margin: 0; padding: var(--s2) var(--s3); font-size: var(--f-ui); color: var(--white); background: color-mix(in srgb, var(--purple) 18%, var(--black)); box-shadow: inset 0 0 0 var(--line) var(--purple); }
+
+/* ---------- With the script running: one section at a time ---------- */
+
+.app main { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+/* On a phone a section is a sheet that comes up from the bottom. */
+.app .panel {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 72svh; display: flex; flex-direction: column;
+  background: var(--purple); pointer-events: auto;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  visibility: hidden; transform: translateY(100%);
+  transition: transform var(--t) var(--settle), opacity var(--t) var(--settle), visibility 0s linear var(--t);
+}
+.app .panel.open { visibility: visible; transform: none; opacity: 1; transition-delay: 0s; }
+.app .panel-body {
+  margin-top: var(--line); padding: var(--s5) var(--s4) var(--s6); max-width: none; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--black);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  scrollbar-width: thin; scrollbar-color: rgb(155 77 255 / 0.55) transparent;
+}
+.app .back { margin-bottom: var(--s4); }
+
+/* ---------- Wide screens: text on the left, the city on the right ---------- */
+
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) and (min-height: 560px) {
+  :root { --f-name: clamp(3rem, 5.8vw, 5.6rem); --f-lead: 21px; }
+
+  .city { background-position: center; background-size: cover; }
+  .shade::before { background: linear-gradient(90deg, rgb(5 3 8 / 0.94) 0, rgb(5 3 8 / 0.72) 25%, rgb(5 3 8 / 0) 46%); }
+  .shade::after { background: linear-gradient(90deg, rgb(5 3 8 / 0.97) 0, rgb(5 3 8 / 0.9) 34%, rgb(5 3 8 / 0) 56%); }
+  .reading .shade::after { opacity: 1; }
+
+  .front { justify-content: center; padding: 0 var(--edge) 9vh; }
+  .intro { width: min(31vw, 520px); transition: opacity var(--t) var(--settle), transform var(--t) var(--settle), visibility 0s; }
+  .handle { margin: var(--s3) 0 var(--s4); }
+  .line { line-height: 1.45; }
+  .signs { display: flex; flex-wrap: wrap; max-width: none; margin-top: var(--s4); }
+  .hud { position: absolute; left: var(--edge); bottom: 6vh; margin: 0; gap: var(--s3); }
+
+  .app, .app body { height: 100%; overflow: hidden; }
+  .app .front { position: fixed; inset: 0; pointer-events: none; }
+  .app .front a, .app .front button { pointer-events: auto; }
+  .app.reading .intro, .app.reading .signs { opacity: 0; visibility: hidden; transform: translateX(calc(-1 * var(--s3))); transition-delay: 0s, 0s, var(--t); }
+
+  /* The signs in the scene are the menu: each link sits, unseen, on top of its sign. */
+  .overlay .signs { display: block; margin: 0; height: 0; }
+  .overlay.reading .signs { opacity: 1; visibility: visible; transform: none; }
+  .overlay .signs a {
+    position: fixed; left: 0; top: 0; padding: 0; overflow: hidden; white-space: nowrap;
+    color: transparent; background: none; clip-path: none; user-select: none;
+  }
+  .overlay .signs a::before { content: none; }
+  .overlay .signs a:focus-visible { outline: 2px solid var(--white); outline-offset: var(--s1); }
+
+  /* A section takes the place of the intro, and stops above the controls. */
+  .app .panel {
+    right: auto; top: 0; bottom: calc(6vh + var(--s7)); width: min(46vw, 640px); max-height: none;
+    background: none; clip-path: none; transform: translateX(calc(-1 * var(--s4))); opacity: 0;
+  }
+  .app .panel-body {
+    margin: 0; padding: var(--s6) var(--s5) var(--s6) var(--edge); background: none; clip-path: none;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - var(--s6)), transparent); mask-image: linear-gradient(#000 calc(100% - var(--s6)), transparent);
+  }
+  .app .back { margin-bottom: var(--s5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}

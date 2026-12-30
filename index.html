@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>David Rangel | Mechatronics, code and music</title>
+<meta name="description" content="David Rangel builds things where mechanics, electronics and software come together. Projects, about, music and contact.">
+<meta name="theme-color" content="#050308">
+<meta property="og:type" content="website">
+<meta property="og:title" content="David Rangel">
+<meta property="og:description" content="I build things where mechanics, electronics and software come together.">
+<meta property="og:image" content="https://davidr935.github.io/assets/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://davidr935.github.io/">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.min.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+<div class="city" id="city" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+
+<div class="front" id="top">
+<header class="intro">
+  <h1><span>David</span> <span>Rangel</span></h1>
+  <p class="handle">@DavidR935</p>
+  <p class="line">I build things where mechanics, electronics and software come together.</p>
+  <p class="hint">Pick a sign.</p>
+</header>
+
+<nav class="signs" aria-label="Sections">
+  <a href="#projects" data-sign="projects">Projects</a>
+  <a href="#about" data-sign="about">About</a>
+  <a href="#music" data-sign="music">Music</a>
+  <a href="#contact" data-sign="contact">Contact</a>
+</nav>
+
+<div class="hud">
+  <button class="cut" type="button" id="pause" hidden>Pause the city</button>
+  <a class="cut go" href="https://github.com/DavidR935">GitHub</a>
+</div>
+</div>
+
+<main>
+  <section class="panel" id="projects" aria-labelledby="t-projects">
+    <div class="panel-body">
+      <a class="back cut" href="#top">Back to the city</a>
+      <h2 id="t-projects" tabindex="-1">Projects</h2>
+      <ul class="projects">
+        <li>
+          <h3><a href="https://github.com/DavidR935/Zero_to_Driver">Zero to Driver</a></h3>
+          <p>A car learns to drive with 14 numbers. Nobody teaches it: 60 cars start at random, the best 10 have children with small changes, and in 30 generations they drive tracks they have never seen.</p>
+          <p class="built">Python and NumPy. No gradients, no AI libraries.</p>
+        </li>
+        <li>
+          <h3><a href="https://github.com/DavidR935/track-inspector-app">Track Inspector</a></h3>
+          <p>Paste a Spotify link and get the BPM, key and Camelot code of a track, plus the keys it mixes well with.</p>
+          <p class="built">Python and Flask.</p>
+        </li>
+        <li>
+          <h3><a href="https://github.com/DavidR935/lol-player-app">LoL Player Card</a></h3>
+          <p>A League of Legends player card built on the Riot API.</p>
+          <p class="built">Python and Flask.</p>
+        </li>
+        <li class="off">
+          <h3>Victor Module Robot</h3>
+          <p>No signal from this one yet.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel" id="about" aria-labelledby="t-about">
+    <div class="panel-body">
+      <a class="back cut" href="#top">Back to the city</a>
+      <h2 id="t-about" tabindex="-1">About</h2>
+      <p>I'm David, a Mechatronics Engineering student at Tecnológico de Monterrey.</p>
+      <p>I've worked on hardware and software projects: mechanical development, embedded systems, Arduino, ESP32 and programming. I like automation and turning ideas into things that exist.</p>
+      <ul class="stack" aria-label="What I work with">
+        <li>C</li><li>C++</li><li>C#</li><li>Python</li><li>Arduino</li><li>ESP32</li><li>Embedded systems</li>
+      </ul>
+      <p>Off the clock: gym, anime, DJing and music production.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="music" aria-labelledby="t-music">
+    <div class="panel-body">
+      <a class="back cut" href="#top">Back to the city</a>
+      <h2 id="t-music" tabindex="-1">Music</h2>
+      <p>Outside the lab I DJ and produce music.</p>
+      <p>Track Inspector, my DJ utility for BPM, key and Camelot, came out of that. It lives under <a href="#projects">Projects</a>.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="contact" aria-labelledby="t-contact">
+    <div class="panel-body">
+      <a class="back cut" href="#top">Back to the city</a>
+      <h2 id="t-contact" tabindex="-1">Contact</h2>
+      <p>The fastest way to reach me is GitHub.</p>
+      <p><a class="cut go" href="https://github.com/DavidR935">Open GitHub</a></p>
+    </div>
+  </section>
+</main>
+
+<p class="notice" id="notice" role="status" hidden>The city didn't load. Everything is still here, just without the neon.</p>
+
+</body>
+</html>
