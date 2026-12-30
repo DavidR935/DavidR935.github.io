@@ -124,7 +124,7 @@ Un trabajo: que el visitante abra un proyecto.
 - Cada sección tiene su dirección (`#projects`, `#about`, `#music`, `#contact`), así que el botón de atrás del navegador funciona.
 
 ### 2. La portada del perfil (`github.com/DavidR935`)
-GitHub solo deja texto e imágenes. Va un GIF de la misma ciudad (llueve y pasan estelas) con el nombre y un letrero rojo ENTER THE CITY; toda la imagen lleva a la página. Debajo, su texto actual, acortado.
+GitHub solo deja texto e imágenes. Va un GIF de la misma ciudad (llueve y pasan estelas) con el nombre y un letrero rojo ENTER THE CITY; toda la imagen lleva a la página. Bajo la portada van los cuatro letreros rojos (PROJECTS, ABOUT, MUSIC, CONTACT) como imágenes de fondo transparente, con el mismo trazo que en la ciudad; cada uno abre su sección de la página. Debajo, su texto actual, acortado.
 
 ## Contenido
 Solo lo que ya es público en GitHub.
