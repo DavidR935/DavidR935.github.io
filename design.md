@@ -15,16 +15,19 @@ David lo pidió así: el boceto del callejón en 3D, con edificios como los de C
 
 - Edificios negros y escalonados, dibujados por su contorno de luz morada.
 - Suelo de espejo negro con rejilla: toda la ciudad se refleja.
-- Lluvia fina, cables entre torres, antenas con luz roja.
+- Lluvia fina, cables entre torres, antenas con luz roja que respira despacio.
+- Cielo negro con un resplandor morado en el horizonte y, al fondo, la silueta de una ciudad lejana.
 - La escena es original. Toma el género, no copia edificios, logotipos ni personajes de esos juegos.
 
 ## El hueco: el laboratorio de la esquina
 Una ciudad cyberpunk sola podría ser de cualquiera. Lo que la hace de David:
 
 - **El local de la esquina** es su taller: en el mostrador hay un brazo robótico y unas tornamesas.
-- **Los rótulos de la ciudad hablan de él:** `@DAVIDR935` sobre el local, `メカトロニクス` (mecatrónica) en la torre roja, `ロボット` (robot) y `機械 × 電子 × ソフト` (mecánica × electrónica × software, su frase) en la azotea del fondo.
+- **Sobre el local, dibujada en luz, la red de Zero to Driver:** siete entradas, dos decisiones y los catorce números entre ellas, con señales que viajan de lo que el coche siente a lo que hace. Es el rumbo de David (IA y machine learning) contado con un proyecto suyo, no con un dibujo genérico de IA.
+- **Los rótulos de la ciudad hablan de él:** `@DAVIDR935` sobre el local, `機械学習` (machine learning) en la torre roja, `ロボット` (robot) y `機械 × 電子 × ソフト × AI` (mecánica × electrónica × software × IA: los proyectos donde todo se junta) en la azotea del fondo.
+- **Rumbo (David, 2026-12-30):** sigue en mecatrónica, pero le gusta más la IA y el machine learning y va hacia allá, sin soltar la idea de proyectos donde todo se junte. La página lo dice en ese orden. Hasta ese día la torre roja decía `メカトロニクス` (mecatrónica).
 - **Momento firma:** al elegir un letrero, la cámara vuela hasta la torre de letreros desde un ángulo distinto para cada uno, y la sección entra cuando la cámara llega.
-- **Prueba:** si se borra el local, queda una ciudad genérica.
+- **Prueba:** si se borran el local y su red, queda una ciudad genérica.
 
 ## Mayúsculas (regla de David)
 **Los letreros y las cosas importantes van en MAYÚSCULAS.** David, 2026-12-29.
@@ -89,7 +92,9 @@ Solo si David pone un loop suyo; él produce música, así que el sonido tiene q
 ## Voz
 En inglés. Directa, curiosa, de humor seco.
 
-1. "I build things where mechanics, electronics and software come together."
+**La frase bajo el nombre tiene que sonar profesional** (David, 2026-12-30): dice qué es y en qué trabaja, con sustantivos concretos, sin metáforas. Abarca mecatrónica, IA, machine learning y sistemas embebidos, y es breve.
+
+1. "Mechatronics student. AI, machine learning and embedded systems."
 2. "Pick a sign."
 3. "PAUSE THE CITY" y "WAKE THE CITY" (los botones dicen lo que hacen).
 4. "No signal from this one yet." (proyecto sin descripción)
@@ -108,11 +113,11 @@ Un trabajo: que el visitante abra un proyecto.
 ```
 +----------------------------------------------------------------+
 |                         |torre|   [PROJECTS]      |torre roja| |
-|  DAVID                  |     |   [ABOUT]         | メカトロ  | |
-|  RANGEL                 |     |   [MUSIC]         |  ニクス   | |
+|  DAVID                  |     |   [ABOUT]         | 機械      | |
+|  RANGEL                 |     |   [MUSIC]         | 学習      | |
 |  @DavidR935             |     |   [CONTACT]                    |
-|                               [ @DAVIDR935 ]                   |
-|  I build things where...      | el local  |  [máquina]         |
+|                               [ @DAVIDR935 ]   (la red)        |
+|  Mechatronics student. AI...  | el local  |  [máquina]         |
 |  Pick a sign.            ____________________                  |
 |  [PAUSE THE CITY] [GITHUB]   reflejo en el suelo               |
 +----------------------------------------------------------------+
@@ -124,7 +129,7 @@ Un trabajo: que el visitante abra un proyecto.
 - Cada sección tiene su dirección (`#projects`, `#about`, `#music`, `#contact`), así que el botón de atrás del navegador funciona.
 
 ### 2. La portada del perfil (`github.com/DavidR935`)
-GitHub solo deja texto e imágenes. Va un GIF de la misma ciudad (llueve y pasan estelas) con el nombre y un letrero rojo ENTER THE CITY; toda la imagen lleva a la página. Bajo la portada van los cuatro letreros rojos (PROJECTS, ABOUT, MUSIC, CONTACT) como imágenes de fondo transparente, con el mismo trazo que en la ciudad; cada uno abre su sección de la página. Debajo, su texto actual, acortado.
+GitHub solo deja texto e imágenes. Va una portada con la ciudad vista de frente, el nombre y la misma frase de la página, y debajo un tablero de seis paneles con datos públicos de GitHub; toda la portada lleva a la página. Lo dibuja `herramientas/tablero.py` del repositorio del perfil. Si cambia la ciudad o la frase, se saca otra vista y se vuelve a dibujar.
 
 ## Contenido
 Solo lo que ya es público en GitHub.
@@ -132,7 +137,7 @@ Solo lo que ya es público en GitHub.
 | Letrero | Qué muestra | Estado |
 |---|---|---|
 | PROJECTS | Zero to Driver, Track Inspector, LoL Player Card, Victor Module Robot | Los dos primeros salen de sus repositorios. La línea de LoL Player Card la propuse yo. Victor Module Robot sale apagado hasta que David diga qué es |
-| ABOUT | Estudiante de Ingeniería Mecatrónica en el Tec de Monterrey; C, C++, C#, Python; Arduino, ESP32, sistemas embebidos | Sale del perfil actual |
+| ABOUT | Estudiante de Ingeniería Mecatrónica en el Tec de Monterrey; que va hacia IA y machine learning, con Zero to Driver como ejemplo; Python, NumPy, C, C++, C#; Arduino, ESP32, sistemas embebidos | Sale del perfil y de lo que David dijo el 2026-12-30. Las frases en inglés sobre el rumbo las redacté yo |
 | MUSIC | Que hace DJ y produce música, y que Track Inspector salió de ahí | Solo hay una línea pública. Con un enlace (SoundCloud, Spotify) gana contenido |
 | CONTACT | LinkedIn y GitHub | El LinkedIn es el que David ya tiene público en su perfil de GitHub. El correo no se publica |
 
@@ -177,6 +182,17 @@ Probado y descartado:
 - Sacar la ciudad lejana del espejo del suelo: la diferencia quedó dentro del ruido de la medida.
 - Que la página mida sus cuadros y ajuste sola la nitidez: la gráfica integrada baja su reloj cuando descansa, la medida sale inflada y la escena terminaba en la nitidez mínima.
 
+Ciudad ampliada el 2026-12-30 (cielo en cúpula con resplandor en el horizonte, ciudad lejana pintada en una banda, red sobre el local, luces de aviso que respiran). Pesa lo mismo que la anterior:
+
+| | Anterior | Ampliada |
+|---|---|---|
+| Tiempo por cuadro, las dos vivas y en tandas alternadas de 8 cuadros | 13.63 ms; en otra pasada, 11.86 ms | 13.62 ms; en otra pasada, 12.01 ms |
+| Llamadas de dibujo por cuadro | 255 | 266 |
+| Gráfica integrada ocupada, alternando cada 9 s | 39 % | 41 % (cada segundo varía entre 27 y 53 %) |
+| Lo mismo más tarde, con la laptop en otro estado, alternando cada 13 s | 62 y 57 % | 59 y 60 % |
+
+Para comparar dos versiones en esta laptop hay que tenerlas vivas a la vez y alternarlas (`comparar` en `medir.html`): medir una y luego la otra no sirve, porque de una corrida a la siguiente el mismo código pasa de 13 a 24 ms por cuadro. Todo lo nuevo se mueve con el reloj de la escena, así que la pausa lo detiene.
+
 Sin medir: un celular real y otras gráficas integradas (AMD, Intel Iris). Las cifras salen de las páginas de prueba de `herramientas/` (`medir.html`, `bucle.html`) y del contador de uso de la gráfica de Windows, con el panel del navegador oculto: falta verla en pantalla.
 
 ## Enfoques considerados
@@ -190,6 +206,8 @@ Sin medir: un celular real y otras gráficas integradas (AMD, Intel Iris). Las c
 - **Letrero abierto en blanco:** funciona como el enlace visitado de toda la vida, y de paso marca en cuál estás.
 - **Japonés en los rótulos:** es ambientación. Si el equipo de quien visita no puede dibujar japonés, salen en inglés.
 - **Los botones miden 47 px de alto** para que se toquen bien con el dedo.
+- **Las frases del rumbo** (2026-12-30): la del nombre, el segundo párrafo de ABOUT y «Neuroevolution from scratch» en Zero to Driver las redacté yo a partir de lo que dijo David. La del nombre no pasa de unas 74 letras: con más ocupa un cuarto renglón en celular y sube el nombre 28 px sobre el local.
+- **La torre roja no se abre** aunque sea roja: es el rótulo grande del barrio, como antes.
 
 ## Límites conocidos
 - La velocidad en un celular real no está medida: las pruebas se hicieron en la computadora, emulando la pantalla.
@@ -209,4 +227,4 @@ La de las reglas de interfaz de David. Pasada el 2026-12-29:
 - Vacío, error y victoria diseñados.
 - El texto suena a persona.
 - Momento firma: el vuelo de cámara al letrero.
-- Sin el local, la ciudad es genérica.
+- Sin el local y su red, la ciudad es genérica.

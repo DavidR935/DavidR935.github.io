@@ -10,6 +10,8 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 export const SIGNS = ["projects", "about", "music", "contact"];
 
 const PURPLE = 0x9b4dff, RED = 0xff2444, WHITE = 0xf3ecff, BODY = 0x0b0916;
+// The sky from straight up (0) to straight down (1); the horizon is at 0.5.
+const SKY = [[0, "#030206"], [0.4, "#04030a"], [0.46, "#0b051d"], [0.487, "#1a093c"], [0.499, "#34126e"], [0.501, "#34126e"], [0.508, "#0e0624"], [0.55, "#060309"], [1, "#060309"]];
 const FACE = '"Chakra Petch", "Yu Gothic", "Meiryo", "Hiragino Sans", "Noto Sans CJK JP", sans-serif';
 
 // Integrated Intel graphics cannot keep up with this scene at full size, and a page that hogs the
@@ -49,8 +51,8 @@ function canDrawKana() {
 
 // full: every pixel, whatever the graphics card. For recordings.
 export function createCity(container, { lite = false, loop = 0, full = false, onFrame = null, onLost = null } = {}) {
-  let seed = 4;
-  const R = () => { let t = seed += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const random = seed => () => { let t = seed += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const R = random(4), R2 = random(9);  // R2 is for what came later, so the first buildings keep their windows
   const pick = list => list[(R() * list.length) | 0];
 
   let W = Math.max(1, container.clientWidth), H = Math.max(1, container.clientHeight);
@@ -69,12 +71,14 @@ export function createCity(container, { lite = false, loop = 0, full = false, on
   renderer.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); run(false); onLost?.(); });
 
   const scene = new THREE.Scene();
-  { // Black sky with a band of purple haze at the horizon.
-    const c = document.createElement("canvas"); c.width = 4; c.height = 256; const g = c.getContext("2d");
-    const d = g.createLinearGradient(0, 0, 0, 256);
-    d.addColorStop(0, "#030206"); d.addColorStop(0.4, "#0b0519"); d.addColorStop(0.6, "#22093f"); d.addColorStop(0.7, "#3d1273"); d.addColorStop(0.76, "#22093f"); d.addColorStop(1, "#060309");
-    g.fillStyle = d; g.fillRect(0, 0, 4, 256);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
+  { // The sky is a dome, so the band of purple haze sits on the horizon from wherever you look.
+    const c = document.createElement("canvas"); c.width = 4; c.height = 512; const g = c.getContext("2d");
+    const d = g.createLinearGradient(0, 0, 0, 512);  // top of the canvas: straight up. Middle: the horizon.
+    for (const [at, colour] of SKY) d.addColorStop(at, colour);
+    g.fillStyle = d; g.fillRect(0, 0, 4, 512);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(230, 32, 24), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
+    dome.renderOrder = 10; dome.frustumCulled = false; scene.add(dome);  // after the buildings: only the sky they leave open is filled. Inside the camera's reach (300) from every pose.
   }
   scene.fog = new THREE.FogExp2(0x1d0838, 0.0125);
 
@@ -144,9 +148,12 @@ export function createCity(container, { lite = false, loop = 0, full = false, on
     }
     return y;
   }
+  // Warning lights breathe slowly, in two rhythms, so the skyline is never quite still.
+  const BEACONS = [glow(RED, 1.7), glow(RED, 1.7)], beaconRed = new THREE.Color(RED);
+  let beacons = 0;
   function antenna(x, y, z, height) {
     cylinder(0.03, height, mat(0x241d3a), x, y + height / 2, z);
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), GLOW.red); p.position.set(x, y + height, z); scene.add(p);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), BEACONS[beacons++ % 2]); p.position.set(x, y + height, z); scene.add(p);
   }
 
   // A neon sign: one word, a frame of colour, white letters. It can be repainted.
@@ -185,6 +192,24 @@ export function createCity(container, { lite = false, loop = 0, full = false, on
   }
   function lamp(color, power, reach, x, y, z) { const l = new THREE.PointLight(color, power, reach, 2); l.position.set(x, y, z); scene.add(l); return l; }
 
+  { // The far skyline: one painted band all the way round, behind everything else. It is only a
+    // silhouette against the haze, with a few lit floors.
+    const c = document.createElement("canvas"); c.width = 2048; c.height = 128; const g = c.getContext("2d");
+    for (let x = -10; x < 2048;) {
+      const w = 8 + R2() * 18, h = 14 + R2() * R2() * 100, top = 128 - h;
+      g.globalAlpha = 1; g.fillStyle = "#07030f"; g.fillRect(x, top, w, h);
+      if (R2() < 0.4) g.fillRect(x + w * 0.25, top - 4 - R2() * 12, w * 0.5, 20);
+      for (let y = top + 4; y < 122; y += 4) { // a few lit floors
+        if (R2() < 0.6) continue;
+        for (let i = x + 2; i < x + w - 2; i += 3) if (R2() < 0.35) { g.globalAlpha = 0.15 + R2() * 0.35; g.fillStyle = R2() < 0.2 ? "#e9dcff" : "#9b4dff"; g.fillRect(i, y, 2, 1); }
+      }
+      x += w + R2() * 4 - 1;
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = 4;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(224, 224, 13, 64, 1, true), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, transparent: true, fog: false, depthWrite: false }));
+    band.position.y = 6.1; band.renderOrder = -1; band.frustumCulled = false; scene.add(band);
+  }
+
   // The ground: a black mirror with a grid.
   const mirror = new Reflector(new THREE.PlaneGeometry(400, 400), { clipBias: 0.003, textureWidth: 1, textureHeight: 1, color: 0x574d6b, multisample: 0 });
   mirror.rotation.x = -Math.PI / 2; scene.add(mirror);
@@ -197,6 +222,7 @@ export function createCity(container, { lite = false, loop = 0, full = false, on
   for (const sx of [-1, 1]) bar(0.04, 0.04, 9, GLOW.purpleSoft, -0.6 + sx * 6.75, 0.19, 0.8);
 
   // The corner lab: a workshop with a counter.
+  const NET = { x: 1.6, y: 8.45, z: -0.6, turn: 0.3 };
   box(5, 3, 4, mat(0x100d1e), 0, 1.68, 0);
   edges(5, 3, 4, 0, 1.68, 0, GLOW.purple);
   { // Lit interior, with shelves.
@@ -218,7 +244,8 @@ export function createCity(container, { lite = false, loop = 0, full = false, on
   const lip = new THREE.Mesh(new THREE.BoxGeometry(4.7, 0.07, 0.07), GLOW.red); lip.position.set(0, 0, 0.9); awning.add(lip);
   tower(-0.1, -0.1, [[4.4, 2.6, 3.4]], { base: 3.18, power: 0.9 });
   box(4.8, 0.16, 3.8, mat(0x0a0814), -0.1, 5.86, -0.1);
-  cylinder(0.55, 1.1, mat(0x15112a), 1.1, 6.5, -0.7);
+  cylinder(0.55, 1.1, mat(0x15112a), NET.x, 6.5, NET.z);
+  cylinder(0.46, 0.03, GLOW.purple, NET.x, 7.06, NET.z);
   antenna(-1.6, 5.94, -0.9, 2.6);
   box(0.7, 0.5, 0.45, mat(0x15112a), 2.75, 4.0, 0.9);
   box(0.7, 0.5, 0.45, mat(0x15112a), 2.75, 4.9, -0.6);
@@ -232,6 +259,30 @@ export function createCity(container, { lite = false, loop = 0, full = false, on
   box(1.0, 0.08, 0.5, mat(0x08060f), 0.75, 1.2, 2.45);
   for (const x of [0.5, 1.0]) { cylinder(0.17, 0.03, mat(0x1a1430, { metalness: 0.8, roughness: 0.25 }), x, 1.26, 2.45); cylinder(0.175, 0.012, GLOW.purple, x, 1.25, 2.45); cylinder(0.04, 0.035, GLOW.red, x, 1.265, 2.45); }
 
+  // Over the lab, drawn in light: the brain of Zero to Driver. Seven inputs, two decisions and the
+  // fourteen numbers between them. Signals travel from what the car senses to what it does.
+  const net = new THREE.Group(); net.position.set(NET.x, NET.y, NET.z); net.rotation.y = NET.turn; scene.add(net);
+  const links = [];
+  {
+    const inputs = Array.from({ length: 7 }, (_, i) => new THREE.Vector3(-0.95, (i - 3) * 0.4, 0));
+    const outputs = [new THREE.Vector3(0.95, 0.6, 0), new THREE.Vector3(0.95, -0.6, 0)];
+    const unit = new THREE.BoxGeometry(1, 1, 1), m = new THREE.Matrix4(), q = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), colour = new THREE.Color();
+    const wires = new THREE.InstancedMesh(unit, new THREE.MeshBasicMaterial({ toneMapped: false }), 14);
+    inputs.forEach((a, i) => outputs.forEach((b, j) => {
+      const k = i * 2 + j, weight = 0.15 + R2() * 0.85, along = new THREE.Vector3().subVectors(b, a);
+      q.setFromUnitVectors(X, along.clone().normalize());
+      m.compose(new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5), q, new THREE.Vector3(along.length(), 0.028, 0.028));
+      wires.setMatrixAt(k, m); wires.setColorAt(k, colour.set(PURPLE).multiplyScalar(0.3 + weight * 1.5));
+      links.push({ a, along, shift: R2() });
+    }));
+    const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.085, 14, 10), GLOW.white, 9);
+    [...inputs, ...outputs].forEach((at, i) => { m.makeTranslation(at.x, at.y, at.z); dots.setMatrixAt(i, m); });
+    net.add(wires, dots);
+  }
+  const sparks = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 10, 8), glow(WHITE, 2.2), 14);
+  sparks.frustumCulled = false; net.add(sparks);
+  const sparkAt = new THREE.Matrix4();
+
   // The towers of the block.
   tower(-4.9, 0.6, [[3.2, 9.8, 3.2], [2.4, 3.2, 2.4], [1.2, 2.2, 1.2]]); antenna(-4.9, 15.2, 0.6, 2.4);
   const topRight = tower(4.8, -5.4, [[4, 10.5, 3.5], [3.2, 5.5, 2.8], [1.6, 3, 1.6]]); antenna(4.8, topRight, -5.4, 3);
@@ -244,7 +295,8 @@ export function createCity(container, { lite = false, loop = 0, full = false, on
   for (let i = 0; i < (lite ? 16 : 26); i++) {
     const x = -70 + R() * 140, z = -22 - R() * 60, w = 4 + R() * 6, h = 10 + R() * 30;
     if ((Math.abs(x) < 9 && z > -30) || (x > 5.5 && x < 13)) continue;
-    tower(x, z, [[w, h * 0.65, w * 0.85], [w * 0.7, h * 0.35, w * 0.6]], { power: 0.6, far: true });
+    const top = tower(x, z, [[w, h * 0.65, w * 0.85], [w * 0.7, h * 0.35, w * 0.6]], { power: 0.6, far: true });
+    bar(0.45, 0.45, 0.45, BEACONS[beacons++ % 2], x, top + 0.3, z);
   }
 
   // The menu signs (red: you can open it) and the signs of the neighbourhood.
@@ -258,9 +310,9 @@ export function createCity(container, { lite = false, loop = 0, full = false, on
     box(0.2, 0.06, 0.06, mat(0x241d3a), -3.22, y, 2.25);
   });
   const robot = sign(kana ? "ロボット" : "ROBOT", PURPLE, 0.72, 2.5, { vertical: true }); robot.position.set(2.2, 4.5, 0.55); robot.rotation.y = Math.PI / 2;
-  const mecha = sign(kana ? "メカトロニクス" : "MECHATRONICS", RED, 1.25, 6.2, { vertical: true, back: "#3a0610" }); mecha.position.set(5.9, 9.2, -3.58);
-  const motto = sign(kana ? "機械 × 電子 × ソフト" : "MECH × ELEC × SOFT", PURPLE, 4.6, 0.9, { back: "#160a2e" }); motto.position.set(-1.2, 12.9, -6.72);
-  const painted = [marquee, robot, mecha, motto, ...Object.values(signs)];
+  const learning = sign(kana ? "機械学習" : "MACHINE LEARNING", RED, kana ? 1.5 : 1.25, kana ? 5.4 : 6.2, { vertical: true, back: "#3a0610" }); learning.position.set(5.9, 9.2, -3.58);
+  const motto = sign(kana ? "機械 × 電子 × ソフト × AI" : "MECH × ELEC × SOFT × AI", PURPLE, 4.6, 0.9, { back: "#160a2e" }); motto.position.set(-1.2, 12.9, -6.72);
+  const painted = [marquee, robot, learning, motto, ...Object.values(signs)];
 
   // The vending machine.
   box(0.95, 1.9, 0.75, mat(0x0c0a16), 3.35, 1.13, 2.3);
@@ -378,6 +430,9 @@ export function createCity(container, { lite = false, loop = 0, full = false, on
   aim(true);
   scene.updateMatrixWorld(true);
 
+  // In a recording that loops, every rhythm has to fit the loop a whole number of times.
+  const CYCLE = loop ? loop / Math.max(1, Math.round(loop / 4600)) : 4600;
+  const BEAT = loop ? 2 * Math.PI * Math.max(1, Math.round(loop / 4400)) / loop : 2 * Math.PI / 4400;
   let clock = 0;
   function update(t, dt) {
     const k = 1 - Math.exp(-dt / 340);
@@ -393,6 +448,14 @@ export function createCity(container, { lite = false, loop = 0, full = false, on
     const fall = (t * rainSpeed) % RAIN_TOP;
     rain[0].position.y = -fall; rain[1].position.y = RAIN_TOP - fall;
     for (const e of trails) e.group.position.z = wrap(e.z0 + e.v * t);
+    BEACONS.forEach((b, i) => b.color.copy(beaconRed).multiplyScalar(0.3 + 1.6 * (0.5 + 0.5 * Math.sin(t * BEAT + i * 2.3)) ** 3));
+    net.rotation.y = NET.turn + (loop ? 0 : Math.sin(t / 4100) * 0.1);
+    links.forEach(({ a, along, shift }, k) => { // each signal crosses, rests, and crosses again
+      const u = (t / CYCLE + shift) % 1, f = Math.min(1, u / 0.42), ease = f * f * (3 - 2 * f), size = Math.sin(Math.PI * f);
+      sparkAt.makeScale(size, size, size).setPosition(a.x + along.x * ease, a.y + along.y * ease, a.z + along.z * ease);
+      sparks.setMatrixAt(k, sparkAt);
+    });
+    sparks.instanceMatrix.needsUpdate = true;
   }
 
   // At rest the city is drawn 30 times a second: plenty for rain and a slow camera, and half the
